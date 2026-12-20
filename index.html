@@ -711,8 +711,9 @@ $("#out-reply").textContent=demoAgency.reply.trim();
 /* ---------- Ergebnis-Ansicht (Schnelltest und Demos) ---------- */
 function findingHTML(c,showText,lv){lv=lv||4;
   const sug=c.suggestion&&c.rating!=="green"?`<p class="sug"><span>Suggestion:</span> ${esc(c.suggestion)}</p>`:"";
+  const stages=c.rule_rating&&c.llm_rating?`<p>Rule check: ${chip(c.rule_rating)} · Recorded model: ${chip(c.llm_rating)}</p>`:"";
   return `<div class="finding"><h${lv}><span class="lead">${esc(c.number)}</span>${esc(c.title)} ${chip(c.rating)}</h${lv}>`+
-    (c.reason?`<p>${esc(c.reason)}</p>`:"")+sug+(showText?`<details class="cl-d"><summary>Original clause</summary><div class="orig">${esc(c.text)}</div></details>`:"")+`</div>`;
+    stages+(c.reason?`<p>${esc(c.reason)}</p>`:"")+sug+(showText?`<details class="cl-d"><summary>Original clause</summary><div class="orig">${esc(c.text)}</div></details>`:"")+`</div>`;
 }
 function renderQuick(a){
   const flagged=a.results.filter(r=>r.rating!=="green").map(r=>({number:r.clause.number,title:r.clause.title,text:r.clause.text,rating:r.rating,reason:r.reason,suggestion:r.suggestion}));
@@ -745,11 +746,11 @@ function show(i){
   const rest=d.clauses.filter(c=>c.rating!=="green"&&!d.top_risks.includes(c.number));
   const green=d.clauses.filter(c=>c.rating==="green");
   panel.innerHTML=`<div class="demo-head"><h3>${esc(d.title)}</h3>${chip(d.overall)}</div>
-  <p class="demo-meta">${esc(d.blurb)} ${d.clauses.length} clauses, rules plus local AI (${esc(d.model)}). Contract language: ${d.language==="de"?"German":"English"}.</p>
+  <p class="demo-meta">${esc(d.blurb)} Recorded analysis of ${d.clauses.length} clauses with rules and local AI (${esc(d.model)}). Contract language: ${d.language==="de"?"German":"English"}.</p>
   <div class="demo-cols"><div>
     <h4>${top.length?"Top risks":"Top risks: none"}</h4>
-    ${top.length?`<ul class="top3">${top.map(c=>findingHTML(c,false)).join("")}</ul>`.replace(/<ul class="top3">/,'<div class="top3">').replace(/<\/ul>$/,"</div>"):`<p class="muted-l">No clause was rated yellow or red by the rules. The AI layer raised one yellow flag, shown below.</p>`}
-    ${rest.length?`<h4 style="margin-top:1.4em">Also flagged</h4>${rest.map(c=>findingHTML(c,false)).join("")}`:""}
+    ${top.length?`<div class="top3">${top.map(c=>findingHTML(c,true)).join("")}</div>`:`<p class="muted-l">There are no prioritised findings in this report.</p>`}
+    ${rest.length?`<h4 style="margin-top:1.4em">Also flagged</h4>${rest.map(c=>findingHTML(c,true)).join("")}`:""}
     <h4 style="margin-top:1.4em">${green.length} clauses without findings</h4>
     ${green.map(c=>`<details class="cl-d"><summary><span class="lead">${esc(c.number)}</span>${esc(c.title)} ${chip("green")}</summary><div class="body"><div class="orig">${esc(c.text)}</div></div></details>`).join("")}
   </div><div><h4>Email draft</h4><div class="reply" id="reply"></div><button class="btn ghost copy" type="button" id="copy">Copy draft</button></div></div>`;
