@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClauseGuard: hold your contract up to the light</title>
+<meta name="description" content="Try a local, rule-based contract check in your browser and explore three fictional contract reports.">
+<meta name="theme-color" content="#0E1114">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="ClauseGuard: hold your contract up to the light">
+<meta property="og:description" content="A local contract scanner that circles the risky clauses.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://callmeludii.github.io/clause-guard/">
+<meta property="og:image" content="https://callmeludii.github.io/clause-guard/docs/assets/social-preview.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="ClauseGuard. Read the clause. See the evidence.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/caveat-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/caveat-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/dm-mono-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/dm-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/dm-mono-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/dm-mono-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/newsreader-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/newsreader-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/newsreader-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Newsreader";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/newsreader-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root{
+  --film:#0E1114; --film2:#2A3138; --film3:#1a1f24; --bone:#E9E6DC; --milk:#F2F1EC; --ink:#16191c;
+  --red:#D63A2F; --yel:#E8B923; --grn:#3E9B6A; --muted-d:#a3acb4; --muted-l:#4a5158; --line-d:#2f373e; --line-l:#cfcbbd;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --serif:"Newsreader",Georgia,serif; --sans:"Inter",system-ui,sans-serif; --mono:"DM Mono",ui-monospace,monospace; --hand:"Caveat",cursive;
+  --pad:clamp(20px,5vw,72px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--film);color:var(--bone);font:400 17px/1.6 var(--sans);scrollbar-color:#555d64 var(--film);scrollbar-width:thin}
+::selection{background:var(--red);color:#fff}
+:focus-visible{outline:2px solid var(--bone);outline-offset:3px;border-radius:2px}
+.light :focus-visible{outline-color:var(--ink)}
+input,textarea,button{caret-color:var(--red)}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:500;letter-spacing:-.01em;line-height:1.12;margin:0;text-wrap:balance}
+p{margin:0 0 1em;max-width:68ch;text-wrap:pretty}
+code,pre,.mono{font-family:var(--mono)}
+.wrap{max-width:1360px;margin:0 auto;padding:0 var(--pad)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.light{background:var(--milk);color:var(--ink)}
+.light p.muted,.muted-l{color:var(--muted-l)}
+.dark p.muted{color:var(--muted-d)}
+
+/* ---------- Kopf ---------- */
+.top{position:absolute;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(var(--pad),calc(50% - 680px + var(--pad)))}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:500 22px/1 var(--serif)}
+.brand img{width:34px;height:34px;display:block}
+.top nav{display:flex;gap:clamp(14px,2.4vw,32px);font-size:15px}
+.top nav a{text-decoration:none;color:var(--muted-d);padding:8px 2px}
+.top nav a:hover{color:var(--bone);text-decoration:underline}
+@media(max-width:640px){.top nav a:not(.keep){display:none}}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;padding:clamp(86px,11vw,128px) 0 clamp(40px,6vw,80px);isolation:isolate}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(2.6rem,5.6vw,5rem);font-weight:400}
+.hero h1 em{font-style:normal;text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:.045em;text-underline-offset:.14em;text-decoration-skip-ink:none}
+.hero .lede{font-size:clamp(1.05rem,1.5vw,1.25rem);color:var(--muted-d);margin:1.2em 0 1.6em}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:3px;font:500 16px/1 var(--sans);text-decoration:none;border:1px solid var(--bone);cursor:pointer;transition:background .2s,color .2s,transform .2s var(--ease)}
+.btn.primary{background:var(--bone);color:var(--film)}
+.btn.primary:hover{background:#fff}
+.btn.ghost{background:transparent;color:var(--bone)}
+.btn.ghost:hover{background:rgba(233,230,220,.1)}
+.btn:active{transform:translateY(1px)}
+.light .btn{border-color:var(--ink)}
+.light .btn.primary{background:var(--ink);color:var(--milk)}
+.light .btn.primary:hover{background:#000}
+.light .btn.ghost{color:var(--ink)}
+.light .btn.ghost:hover{background:rgba(22,25,28,.07)}
+.hero .fine{font-size:14px;color:var(--muted-d);margin:1.4em 0 0}
+
+.scene{position:relative;aspect-ratio:5/4;perspective:1100px;--px:0;--py:0;user-select:none;-webkit-user-select:none}
+.scene .wall{position:absolute;inset:0;overflow:hidden;border-radius:2px}
+.scene .wall img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:50% 50%;transform:translate3d(calc(var(--px)*-9px),calc(var(--py)*-6px),0)}
+.scene .wall::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 90px 30px var(--film)}
+.filmgroup{position:absolute;left:50%;top:50%;width:55%;transform-style:preserve-3d;transform:translate(-50%,-50%) translate3d(calc(var(--px)*16px),calc(var(--py)*10px),0) rotateY(calc(var(--px)*4deg)) rotateX(calc(var(--py)*-3deg));will-change:transform}
+.film{position:relative;display:block;width:100%;container-type:inline-size;filter:drop-shadow(0 18px 22px rgba(0,0,0,.55)) drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.film>img{display:block;width:100%;height:auto}
+.film .grain{position:absolute;inset:3%;mix-blend-mode:overlay;opacity:.32;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.1 -.1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.ba{position:absolute;inset:6.2% 6.6% 5.4% 6.6%;overflow:hidden;--pos:100%;touch-action:pan-y;cursor:ew-resize;font-size:max(10.5px,3.45cqw);line-height:1.36}
+.layer{position:absolute;inset:0;padding:1.5em .2em 0}
+.layer.paper{background:#F3F0E6;color:#1b1d1f;clip-path:inset(0 calc(100% - var(--pos)) 0 0);box-shadow:inset 0 0 2.4em rgba(0,0,0,.12)}
+.layer.xray{color:var(--bone)}
+.layer .c-title{display:block;font:600 1.04em/1.2 var(--serif);text-transform:uppercase;letter-spacing:.08em;margin:.5em 0 .1em}
+.layer .c-title small{font:400 .72em var(--mono);letter-spacing:.04em;text-transform:none;opacity:.7;margin-left:.5em}
+.layer .parties{font-size:.78em;opacity:.75;margin:0 0 .9em;max-width:none}
+.layer .cl{margin:0 0 .66em}
+.layer .c-h{font:500 .86em/1.3 var(--mono);letter-spacing:.02em;margin:0 0 .1em;display:flex;align-items:center;gap:.6em}
+.layer .lead{display:inline-grid;place-items:center;min-width:2.1em;height:2.1em;padding:0 .3em;border-radius:50%;font:500 .86em var(--mono)}
+.paper .lead{background:transparent;border:1px solid #1b1d1f55}
+.xray .lead{background:#5b6670;color:#fff;border:1.5px solid #9aa4ad}
+.layer .cl p{margin:0;max-width:none;font-size:.94em}
+.note{display:none;font:500 1.55em/1 var(--hand);color:#F1E3A8;transform:rotate(-5deg);margin-left:auto}
+.xray .note{display:inline-block}
+.mk{position:relative;white-space:nowrap;display:inline-block}
+.mk svg{position:absolute;left:-7%;top:-26%;width:114%;height:152%;overflow:visible;pointer-events:none;color:var(--red)}
+.mk.y svg{color:var(--yel)}
+.mk svg path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:1}
+.revealed .mk svg path{animation:draw .9s var(--ease) forwards;animation-delay:calc(var(--i,0)*.16s)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.handle{position:absolute;top:0;bottom:0;left:var(--pos);width:44px;margin-left:-22px;display:grid;place-items:center;outline-offset:-4px;z-index:3}
+.handle::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:var(--bone);box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.handle .knob{position:relative;width:40px;height:40px;border-radius:50%;background:var(--bone);color:var(--film);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.handle svg{width:22px;height:22px}
+.tag{position:absolute;bottom:.4em;font:500 max(11px,.74em) var(--mono);letter-spacing:.06em;padding:.25em .6em;border-radius:2px;z-index:2;pointer-events:none}
+.tag.l{left:.4em;background:#1b1d1f;color:#F3F0E6}
+.tag.r{right:.4em;background:var(--bone);color:var(--film)}
+.clip{position:absolute;top:-3.4%;width:11.5%;height:auto;transform:translate3d(calc(var(--px)*10px),calc(var(--py)*7px),46px);filter:drop-shadow(0 6px 6px rgba(0,0,0,.55));pointer-events:none}
+.clip.a{left:13%}.clip.b{left:74%}
+@container (max-width:330px){.c-extra{display:none}}
+@media(max-width:900px){
+  .hero .wrap{grid-template-columns:1fr}
+  .scene{aspect-ratio:1/1.12;max-width:560px;margin:0 auto;width:100%}
+  .filmgroup{width:80%}
+  .c-extra{display:none}
+  .ba{font-size:max(11px,3.9cqw);line-height:1.3}
+  .layer{padding-top:1.15em}
+  .layer .c-title{margin-top:.2em}
+  .layer .cl{margin-bottom:.5em}
+}
+
+/* ---------- Abschnitte ---------- */
+section{padding:clamp(56px,9vw,120px) 0}
+.sec-head{margin-bottom:clamp(28px,4vw,56px)}
+.sec-head h2{font-size:clamp(2rem,4vw,3.4rem);font-weight:400;max-width:20ch}
+.sec-head p{margin-top:1em;font-size:1.08rem}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,64px);padding:clamp(26px,4vw,48px) 0;border-top:1px solid var(--line-l);align-items:start}
+.step:last-child{border-bottom:1px solid var(--line-l)}
+.step h3{font-size:clamp(1.6rem,2.6vw,2.3rem);font-weight:400;margin-bottom:.5em}
+.strip{background:var(--film);color:var(--bone);border-radius:4px;padding:18px 20px;font:400 13.5px/1.7 var(--mono);overflow:auto;white-space:pre;margin:0;border:1px solid var(--film2);box-shadow:0 12px 24px -16px rgba(0,0,0,.6)}
+.strip b{font-weight:500}
+.chip{display:inline-block;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:.34em .62em;border-radius:2px;vertical-align:.08em}
+.chip.red{background:var(--red);color:#fff}.chip.yellow{background:var(--yel);color:var(--film)}.chip.green{background:var(--grn);color:var(--film)}
+@media(max-width:760px){.step{grid-template-columns:1fr}}
+
+/* Schnelltest */
+.test-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.field label{display:block;font:500 14px var(--mono);color:var(--muted-d);margin-bottom:8px}
+textarea{width:100%;min-height:340px;resize:vertical;background:var(--film3);color:var(--bone);border:1px solid var(--line-d);border-radius:3px;padding:16px;font:400 14.5px/1.6 var(--mono)}
+textarea::placeholder{color:#8d979f}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.sample{background:none;border:1px solid var(--line-d);color:var(--bone);padding:0 14px;min-height:40px;border-radius:3px;font:400 14px var(--sans);cursor:pointer}
+.sample:hover{border-color:var(--bone)}
+.result{border:1px solid var(--line-d);border-radius:3px;padding:20px;min-height:340px;background:var(--film3)}
+.result .empty{color:var(--muted-d);margin:0}
+.verdict{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;font:400 1.35rem/1.3 var(--serif)}
+.finding{border-top:1px solid var(--line-d);padding:14px 0}
+.finding:first-of-type{border-top:0}
+.finding h3,.finding h4{font:500 15px/1.4 var(--mono);display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.finding .lead{display:inline-grid;place-items:center;min-width:2.3em;height:2.3em;padding:0 .35em;border-radius:50%;background:#5b6670;color:#fff;font:500 12.5px var(--mono);border:1.5px solid #9aa4ad}
+.finding p{margin:.2em 0;font-size:15.5px}
+.finding .sug{color:var(--muted-d)}
+.finding .sug span{color:var(--bone)}
+.light .finding{border-color:var(--line-l)}
+.light .finding .lead{border-color:#3d454c}
+.light .finding .sug{color:var(--muted-l)}.light .finding .sug span{color:var(--ink)}
+.counts{font-size:14px;color:var(--muted-d);margin-top:10px}
+@media(max-width:860px){.test-grid{grid-template-columns:1fr}textarea,.result{min-height:240px}}
+
+/* Demos */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tab{min-height:44px;padding:0 18px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:3px;font:500 15px var(--sans);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--milk)}
+.demo-head{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:8px}
+.demo-head h3{font-size:clamp(1.5rem,2.4vw,2rem);font-weight:400}
+.demo-meta{font-size:14px;color:var(--muted-l);margin-bottom:26px;max-width:75ch}
+.demo-cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,4vw,56px);align-items:start}
+.demo-cols h4{font:500 1.25rem var(--serif);margin:0 0 .6em}
+details.cl-d{border-top:1px solid var(--line-l);padding:12px 0}
+details.cl-d summary{cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;list-style:none;min-height:36px}
+details.cl-d summary::-webkit-details-marker{display:none}
+details.cl-d summary::after{content:"+";margin-left:auto;font:400 20px var(--mono);color:var(--muted-l)}
+details.cl-d[open] summary::after{content:"\2212"}
+details.cl-d .body{padding:8px 0 4px 0;font-size:15.5px}
+details.cl-d .orig{font-size:14.5px;color:var(--muted-l);white-space:pre-wrap;border:1px solid var(--line-l);border-radius:3px;padding:10px 12px;margin-top:8px}
+.light .lead{display:inline-grid;place-items:center;min-width:2.3em;height:2.3em;padding:0 .35em;border-radius:50%;background:#5b6670;color:#fff;font:500 12.5px var(--mono);border:1.5px solid #3d454c}
+.reply{background:var(--film);color:var(--bone);border-radius:4px;padding:18px 20px;font:400 13.5px/1.65 var(--mono);white-space:pre-wrap;border:1px solid var(--film2)}
+.copy{margin-top:10px}
+.top3 li{margin:0 0 .7em}
+.top3{list-style:none;padding:0;margin:0 0 1.6em}
+@media(max-width:900px){.demo-cols{grid-template-columns:1fr}}
+
+/* Datenschutz, Grenzen, Deutsch */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px)}
+.two h2{font-size:clamp(1.8rem,3.2vw,2.6rem);font-weight:400;margin-bottom:.6em}
+.two ul{margin:0 0 1em;padding-left:1.1em;max-width:62ch}
+.two li{margin-bottom:.6em}
+.cmd{background:var(--film3);border:1px solid var(--line-d);border-radius:3px;padding:12px 14px;font:400 14px/1.6 var(--mono);overflow:auto;white-space:pre;margin:0 0 1em}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+footer{padding:36px 0 56px;font-size:14px;color:var(--muted-l)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .mk svg path{stroke-dashoffset:0!important;animation:none!important}
+  .btn{transition:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="ClauseGuard, top of page"><img src="img/logo-dark.svg" alt="" width="34" height="34">ClauseGuard</a>
+  <nav aria-label="Main">
+    <a href="#how">How it works</a>
+    <a class="keep" href="#test">Quick test</a>
+    <a href="#samples">Samples</a>
+    <a href="#privacy">Privacy</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="hero dark" aria-labelledby="h1" style="padding-bottom:clamp(48px,7vw,96px)">
+  <div class="wrap">
+    <div>
+      <h1 id="h1">Hold your contract <em>up to the light.</em></h1>
+      <p class="lede">Find clauses worth a closer look: a 90-day payment term, unlimited liability or rights handed over before payment. Try the browser check or explore three fictional contracts with findings and draft replies.</p>
+      <div class="btns">
+        <a class="btn primary" href="#test">Try the quick test</a>
+        <a class="btn ghost" href="#samples">See three sample contracts</a>
+      </div>
+      <p class="fine">Drag the slider: paper on the left, the same page under the light on the right. The circles are real findings of the rules, not decoration.</p>
+    </div>
+    <div class="scene" id="scene">
+      <div class="wall"><img src="img/lightbox.webp" alt="" width="2400" height="1200" fetchpriority="high"></div>
+      <div class="filmgroup">
+        <div class="film">
+          <img src="img/film.webp" alt="" width="1000" height="1247">
+          <div class="ba" id="ba">
+            <div class="layer xray" id="layer-x" aria-hidden="true"></div>
+            <div class="layer paper" id="layer-p" role="document" aria-label="Sample contract on paper"></div>
+            <span class="tag l">PAPER</span><span class="tag r">LIGHT</span>
+            <div class="handle" id="handle" role="slider" tabindex="0" aria-label="Compare paper and light view: drag or use arrow keys" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="0 percent light view, 100 percent paper"><span class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></div>
+          </div>
+          <div class="grain"></div>
+        </div>
+        <img class="clip a" src="img/clip-1.webp" alt="" width="300" height="699">
+        <img class="clip b" src="img/clip-2.webp" alt="" width="300" height="668">
+      </div>
+    </div>
+  </div>
+</section>
+
+<template id="contract-tpl">
+  <p class="c-title">Services Agreement<small>draft</small></p>
+  <p class="parties">Harbor Example Ltd. (Client) and Alex Example (Contractor). Fictional sample.</p>
+  <div class="cl"><p class="c-h"><span class="lead">§ 2</span>Payment<span class="note">90 days?!</span></p><p>Invoices are payable <span class="mk r" data-i="0">within 90 days</span> of receipt.</p></div>
+  <div class="cl"><p class="c-h"><span class="lead">§ 3</span>Rights</p><p>All rights pass to the Client <span class="mk r" data-i="1">irrespective of payment.</span></p></div>
+  <div class="cl"><p class="c-h"><span class="lead">§ 4</span>Non-compete</p><p>For <span class="mk r" data-i="2">18 months</span> after termination the Contractor shall not work for any competitor. <span class="mk r" data-i="3">No compensation</span> is paid.</p></div>
+  <div class="cl"><p class="c-h"><span class="lead">§ 5</span>Term</p><p>The agreement <span class="mk y" data-i="4">renews automatically</span> for one-year terms.</p></div>
+  <div class="cl c-extra"><p class="c-h"><span class="lead">§ 6</span>Governing law</p><p>German law applies. Venue is the Contractor's place of business.</p></div>
+</template>
+
+<section id="how" class="light" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2 id="how-h">Three steps, all on your machine</h2>
+      <p class="muted">The code does the arithmetic (days, months, amounts). A local language model, run through Ollama, judges what a clause means. Below: real output for the agency contract in the samples.</p></div>
+    <div class="step reveal"><div><h3>Read</h3><p>PDF, DOCX or plain text goes in. ClauseGuard splits it into numbered clauses, so every finding points to a place in your document.</p></div><pre class="strip" id="out-read" tabindex="0" aria-label="Example output: clauses found"></pre></div>
+    <div class="step reveal"><div><h3>Examine</h3><p>Nine rules check what can be counted or matched: payment terms, liability, rights transfer, non-compete, penalties, confidentiality, renewal, jurisdiction, unilateral changes. The AI layer may raise a rating if it can quote the clause. It can never lower a rule finding.</p></div><pre class="strip" id="out-examine" tabindex="0" aria-label="Example output: findings"></pre></div>
+    <div class="step reveal"><div><h3>Reply</h3><p>For the three worst clauses you get a counter-proposal and a ready email draft. The wording is a suggestion to start a conversation, not a vetted legal clause.</p></div><pre class="strip" id="out-reply" tabindex="0" aria-label="Example output: email draft"></pre></div>
+  </div>
+</section>
+
+<section id="test" class="dark" aria-labelledby="test-h">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2 id="test-h">Quick test: paste a contract</h2>
+      <p class="muted">Runs the nine rules inside this page. The AI layer is not part of the browser version; it runs in the local tool.</p></div>
+    <div class="test-grid">
+      <div class="field">
+        <label for="inp">Contract text (German or English)</label>
+        <textarea id="inp" spellcheck="false" placeholder="Paste clauses here, for example:&#10;&#10;§ 1 Payment&#10;Invoices are payable within 90 days of receipt.&#10;&#10;§ 2 Liability&#10;The Contractor is liable without limitation."></textarea>
+        <div class="row">
+          <button class="btn primary" id="check" type="button">Check</button>
+          <button class="sample" type="button" data-sample="1">Load sample: agency contract</button>
+          <button class="sample" type="button" data-sample="0">Sample: NDA</button>
+          <button class="sample" type="button" id="clear">Clear</button>
+        </div>
+      </div>
+      <div class="result" id="result" aria-live="polite" aria-label="Result"><p class="empty">The result appears here. Nothing is uploaded.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="samples" class="light" aria-labelledby="samples-h">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2 id="samples-h">Three invented contracts, fully analysed</h2>
+      <p class="muted">Precomputed with rules plus a local model (qwen2.5:7b-instruct, prompt v2) on the author's computer. All names and content are fictional. Two samples are German, one English; findings are shown in the language of the contract.</p></div>
+    <div class="tabs" role="tablist" aria-label="Sample contracts" id="tabs"></div>
+    <div id="demo" role="tabpanel" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="privacy" class="dark" aria-labelledby="priv-h">
+  <div class="wrap two">
+    <div class="reveal">
+      <h2 id="priv-h">Your contract stays on your computer</h2>
+      <ul>
+        <li>The command-line tool reads the file from disk and talks only to Ollama on <code>127.0.0.1</code>. No cloud API, no account, no key.</li>
+        <li>This page's quick test runs in your browser. <span id="net-claim">Pressing Check sends no network request (checked in the browser's network log on 2026-12-20; the page contains no network calls, cookies or storage).</span></li>
+        <li>Nothing is stored. There is no tracking and no cookie on this page.</li>
+      </ul>
+      <pre class="cmd">python -m clauseguard scan contract.pdf</pre>
+      <p class="muted">Installation steps follow in the README with the public release.</p>
+    </div>
+    <div class="reveal" id="limits">
+      <h2>What it cannot do</h2>
+      <ul>
+        <li><strong>It is not legal advice.</strong> It is a first look that tells you where to read closely or ask someone.</li>
+        <li>The traffic light can miss a clause or flag a harmless one. Scanned PDFs without a text layer are rejected; OCR is not included.</li>
+        <li>Measured on six invented test contracts (20 planted traps, 34 harmless clauses): all 20 traps found, 1 of 34 harmless clauses flagged. The rules were refined on these same contracts, so treat this as optimistic. No lawyer has reviewed the checklist yet.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="light" lang="de" aria-labelledby="de-h" style="padding:clamp(44px,7vw,88px) 0">
+  <div class="wrap">
+    <h2 id="de-h" style="font-size:clamp(1.8rem,3.2vw,2.6rem);font-weight:400;margin-bottom:.6em">Kurz auf Deutsch</h2>
+    <p>Der Schnelltest prüft eingefügten Vertragstext direkt im Browser und markiert auffällige Klauseln. Die drei erfundenen Beispiele zeigen gespeicherte Ergebnisse aus der lokalen Vollversion mit priorisierten Fundstellen und E-Mail-Entwurf. Die Hinweise helfen bei der ersten Sichtung eines Vertrags.</p>
+    <p class="muted-l">Das ist eine Ersteinschätzung und keine Rechtsberatung. Die Ampel kann Klauseln übersehen oder falsch einstufen.</p>
+  </div>
+</section>
+</main>
+
+<footer class="light"><div class="wrap"><span>ClauseGuard · Erik Rusert-Beck · Fictional sample contracts</span><a href="https://github.com/CallmeLudii/clause-guard">GitHub showcase and documentation</a></div></footer>
+
+<script id="cfg" type="application/json">{"thresholds": {"payment_days_yellow": 45, "payment_days_red": 60, "noncompete_months_red": 12, "renewal_notice_months_yellow": 3}, "foreign_places": ["New York", "Delaware", "California", "Texas", "London", "England", "Singapur", "Singapore", "Hongkong", "Hong Kong", "Dubai", "Cayman"], "rules": {"payment_term": {"label": {"de": "Langes Zahlungsziel", "en": "Long payment term"}, "suggestion": {"de": "Zahlungsziel auf 30 Tage ab Rechnungseingang kuerzen.", "en": "Reduce the payment term to 30 days from receipt of invoice."}}, "liability_unlimited": {"severity": "red", "label": {"de": "Unbegrenzte Haftung", "en": "Unlimited liability"}, "suggestion": {"de": "Haftung auf die Hoehe der Auftragsverguetung begrenzen (ausser bei Vorsatz).", "en": "Cap liability at the fees paid under this agreement (except for wilful misconduct)."}}, "ip_before_payment": {"severity": "red", "label": {"de": "Rechteuebertragung vor vollstaendiger Zahlung", "en": "Rights transfer before full payment"}, "suggestion": {"de": "Nutzungsrechte erst nach vollstaendiger Bezahlung uebertragen.", "en": "Transfer rights only upon receipt of full payment."}}, "non_compete": {"label": {"de": "Wettbewerbsverbot", "en": "Non-compete"}, "suggestion": {"de": "Wettbewerbsverbot streichen oder auf konkrete Wettbewerber und 6 Monate begrenzen, mit Entschaedigung.", "en": "Delete the non-compete or limit it to named competitors and 6 months, with compensation."}}, "penalty_uncapped": {"severity": "yellow", "label": {"de": "Vertragsstrafe ohne Obergrenze", "en": "Contractual penalty without cap"}, "suggestion": {"de": "Vertragsstrafe je Verstoss und insgesamt nach oben begrenzen.", "en": "Cap the contractual penalty per breach and in total."}}, "confidentiality_no_end": {"severity": "yellow", "label": {"de": "Geheimhaltung ohne Enddatum", "en": "Confidentiality without end date"}, "suggestion": {"de": "Geheimhaltungsdauer auf 3 bis 5 Jahre nach Vertragsende befristen.", "en": "Limit the confidentiality period to 3 to 5 years after termination."}}, "auto_renewal": {"severity": "yellow", "label": {"de": "Automatische Verlaengerung", "en": "Automatic renewal"}, "suggestion": {"de": "Verlaengerung nur auf schriftliche Bestaetigung oder mit kurzer Kuendigungsfrist.", "en": "Renew only on written confirmation, or with a short notice period."}}, "foreign_jurisdiction": {"severity": "yellow", "label": {"de": "Gerichtsstand oder Recht im Ausland", "en": "Foreign jurisdiction or governing law"}, "suggestion": {"de": "Deutsches Recht und einen Gerichtsstand am eigenen Sitz vereinbaren.", "en": "Agree on German law and a venue at your own place of business."}}, "unilateral_change": {"severity": "yellow", "label": {"de": "Einseitige Vertragsaenderung", "en": "Unilateral amendment"}, "suggestion": {"de": "Aenderungen nur in Textform und mit beiderseitiger Zustimmung.", "en": "Amendments only in writing and with mutual consent."}}}, "cap_words": ["höchstens", "hoechstens", "maximal", "begrenzt", "beschränkt auf", "beschraenkt auf", "nicht übersteigen", "nicht uebersteigen", "Obergrenze", "insgesamt auf", "bis zu", "capped", "not exceed", "up to a maximum", "maximum of", "limited to", "shall not exceed"], "compensation_words": ["Entschädigung", "Entschaedigung", "vergütet", "verguetet", "compensation", "compensated"]}</script>
+<script id="demos" type="application/json">[{"id": "01_nda_fallenreich", "title": "Non-disclosure agreement", "blurb": "A trap-heavy NDA between a company and a freelancer.", "language": "de", "overall": "red", "model": "qwen2.5:7b-instruct", "top_risks": ["§ 4", "§ 5", "§ 6"], "clauses": [{"number": "0", "title": "Praeambel / Parteien", "text": "GEHEIMHALTUNGSVEREINBARUNG\n\nzwischen der Nordlicht Beispiel GmbH (nachfolgend \"Offenlegende\") und der Freiberuflerin Mara Beispiel (nachfolgend \"Empfängerin\").\nAlle Namen und Inhalte dieses Dokuments sind frei erfunden (synthetische Demo-Daten).", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Ueberschrift und Parteien sind üblich und reine Formalie.", "suggestion": "", "hits": []}, {"number": "§ 1", "title": "Gegenstand", "text": "Gegenstand\nDie Parteien beabsichtigen, über eine mögliche Zusammenarbeit im Bereich Webentwicklung zu sprechen. Dabei werden vertrauliche Informationen ausgetauscht.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Die Klausel ist eine übliche Formalie und beinhaltet keine besonderen Risiken.", "suggestion": "", "hits": []}, {"number": "§ 2", "title": "Vertrauliche Informationen", "text": "Vertrauliche Informationen\nVertraulich sind alle Informationen, die die Offenlegende der Empfängerin schriftlich, mündlich oder in sonstiger Form zugänglich macht, unabhängig davon, ob sie als vertraulich gekennzeichnet sind.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Die Definition von Vertraulichen Informationen ist üblich und beinhaltet alle von der Empfängerin preisgegebenen Informationen, unabhängig von Kennzeichnung.", "suggestion": "", "hits": []}, {"number": "§ 3", "title": "Pflichten der Empfängerin", "text": "Pflichten der Empfängerin\nDie Empfängerin verpflichtet sich, die vertraulichen Informationen geheim zu halten und nur für den Zweck der Zusammenarbeit zu verwenden.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Diese Klausel ist üblich und schützt die vertraulichen Informationen des Auftragnehmers.", "suggestion": "", "hits": []}, {"number": "§ 4", "title": "Dauer", "text": "Dauer\nDie Geheimhaltungspflicht gilt zeitlich unbegrenzt und besteht auch nach Beendigung der Gespräche fort.", "rating": "red", "rule_rating": "yellow", "llm_rating": "red", "reason": "Geheimhaltung ohne Enddatum: ohne Enddatum | KI: Unbegrenzte Geheimhaltungspflicht ohne Enddatum ist ein erhebliches Risiko.", "suggestion": "Geheimhaltungspflicht bis zur Veröffentlichung oder offizieller Entfernung der Informationen.", "hits": [{"label": "Geheimhaltung ohne Enddatum", "detail": "ohne Enddatum"}]}, {"number": "§ 5", "title": "Haftung", "text": "Haftung\nDie Empfängerin haftet für jeden Verstoß gegen diese Vereinbarung unbeschränkt, auch für leichte Fahrlässigkeit und mittelbare Schäden.", "rating": "red", "rule_rating": "red", "llm_rating": "red", "reason": "Unbegrenzte Haftung: unbeschraenkt | KI: Unbegrenzte Haftung für leichte Fahrlässigkeit und mittelbare Schäden ist ein erhebliches Risiko.", "suggestion": "Haftung auf die Hoehe der Auftragsverguetung begrenzen (ausser bei Vorsatz).", "hits": [{"label": "Unbegrenzte Haftung", "detail": "unbeschraenkt"}]}, {"number": "§ 6", "title": "Vertragsstrafe", "text": "Vertragsstrafe\nFür jeden Verstoß gegen § 3 zahlt die Empfängerin eine Vertragsstrafe von 50.000 Euro. Weitergehende Ansprüche bleiben unberührt.", "rating": "red", "rule_rating": "yellow", "llm_rating": "red", "reason": "Vertragsstrafe ohne Obergrenze: 50.000 Euro je Verstoss | KI: Unbegrenzte Vertragsstrafe ohne Obergrenze ist ein erhebliches Risiko.", "suggestion": "Vertragsstrafe je Verstoss und insgesamt nach oben begrenzen.", "hits": [{"label": "Vertragsstrafe ohne Obergrenze", "detail": "50.000 Euro je Verstoss"}]}, {"number": "§ 7", "title": "Rückgabe", "text": "Rückgabe\nAuf Verlangen gibt die Empfängerin alle Unterlagen zurück oder vernichtet sie und bestätigt dies schriftlich.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Kein Nachteil, da Rückgabe oder Vernichtung nach Verlangen vorgesehen.", "suggestion": "", "hits": []}, {"number": "§ 8", "title": "Anwendbares Recht und Gerichtsstand", "text": "Anwendbares Recht und Gerichtsstand\nEs gilt das Recht des Staates New York. Ausschließlicher Gerichtsstand ist New York, USA.", "rating": "red", "rule_rating": "yellow", "llm_rating": "red", "reason": "Gerichtsstand oder Recht im Ausland: New York | KI: Die Anwendbarkeit des Rechts des Staates New York kann unvorhersehbar sein und zusätzliche Kosten verursachen.", "suggestion": "Es gilt das Recht des zuständigen deutschen Gerichts.", "hits": [{"label": "Gerichtsstand oder Recht im Ausland", "detail": "New York"}]}, {"number": "§ 9", "title": "Schlussbestimmungen", "text": "Schlussbestimmungen\nÄnderungen dieser Vereinbarung bedürfen der Textform. Sollte eine Bestimmung unwirksam sein, bleibt der Rest wirksam.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Kein konkreter Nachteil, nur allgemeine Schlussbestimmungen.", "suggestion": "", "hits": []}], "reply": "Betreff: Rückfragen und Änderungswünsche zum Vertragsentwurf\n\nGuten Tag,\n\nvielen Dank für den Vertragsentwurf. Vor der Unterschrift bitte ich um Anpassung der folgenden Punkte:\n\n1. Dauer (Klausel § 4): Geheimhaltungspflicht bis zur Veröffentlichung oder offizieller Entfernung der Informationen.\n2. Haftung (Klausel § 5): Haftung auf die Hoehe der Auftragsverguetung begrenzen (ausser bei Vorsatz).\n3. Vertragsstrafe (Klausel § 6): Vertragsstrafe je Verstoss und insgesamt nach oben begrenzen.\n\nIch freue mich auf Ihre Rückmeldung.\n\nMit freundlichen Grüßen\n[Name]\n", "raw": "GEHEIMHALTUNGSVEREINBARUNG\n\nzwischen der Nordlicht Beispiel GmbH (nachfolgend \"Offenlegende\") und der Freiberuflerin Mara Beispiel (nachfolgend \"Empfängerin\").\nAlle Namen und Inhalte dieses Dokuments sind frei erfunden (synthetische Demo-Daten).\n\n§ 1 Gegenstand\nDie Parteien beabsichtigen, über eine mögliche Zusammenarbeit im Bereich Webentwicklung zu sprechen. Dabei werden vertrauliche Informationen ausgetauscht.\n\n§ 2 Vertrauliche Informationen\nVertraulich sind alle Informationen, die die Offenlegende der Empfängerin schriftlich, mündlich oder in sonstiger Form zugänglich macht, unabhängig davon, ob sie als vertraulich gekennzeichnet sind.\n\n§ 3 Pflichten der Empfängerin\nDie Empfängerin verpflichtet sich, die vertraulichen Informationen geheim zu halten und nur für den Zweck der Zusammenarbeit zu verwenden.\n\n§ 4 Dauer\nDie Geheimhaltungspflicht gilt zeitlich unbegrenzt und besteht auch nach Beendigung der Gespräche fort.\n\n§ 5 Haftung\nDie Empfängerin haftet für jeden Verstoß gegen diese Vereinbarung unbeschränkt, auch für leichte Fahrlässigkeit und mittelbare Schäden.\n\n§ 6 Vertragsstrafe\nFür jeden Verstoß gegen § 3 zahlt die Empfängerin eine Vertragsstrafe von 50.000 Euro. Weitergehende Ansprüche bleiben unberührt.\n\n§ 7 Rückgabe\nAuf Verlangen gibt die Empfängerin alle Unterlagen zurück oder vernichtet sie und bestätigt dies schriftlich.\n\n§ 8 Anwendbares Recht und Gerichtsstand\nEs gilt das Recht des Staates New York. Ausschließlicher Gerichtsstand ist New York, USA.\n\n§ 9 Schlussbestimmungen\nÄnderungen dieser Vereinbarung bedürfen der Textform. Sollte eine Bestimmung unwirksam sein, bleibt der Rest wirksam.\n"}, {"id": "02_rahmenvertrag_agentur", "title": "Agency framework contract", "blurb": "A framework contract with a design freelancer.", "language": "de", "overall": "red", "model": "qwen2.5:7b-instruct", "top_risks": ["3", "4", "5"], "clauses": [{"number": "0", "title": "Praeambel / Parteien", "text": "RAHMENVERTRAG ÜBER FREIE MITARBEIT\n\nzwischen der Pixelwerk Beispiel AG (nachfolgend \"Auftraggeber\") und dem Designer Jonas Beispiel (nachfolgend \"Auftragnehmer\").\nAlle Namen und Inhalte dieses Dokuments sind frei erfunden (synthetische Demo-Daten).", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Ueberschrift und Parteiendefinition sind üblich und reine Formalie.", "suggestion": "", "hits": []}, {"number": "1", "title": "Leistungen", "text": "Leistungen\nDer Auftragnehmer erbringt Designleistungen für Webseiten und Kampagnen nach Einzelbeauftragung durch den Auftraggeber.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Die Klausel ist allgemein und beinhaltet keine besonderen Risiken.", "suggestion": "", "hits": []}, {"number": "2", "title": "Vergütung", "text": "Vergütung\nDer Auftragnehmer erhält einen Tagessatz von 600 Euro netto. Die Abrechnung erfolgt monatlich.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Der Tagessatz und die Abrechnungsweise sind üblich und klar definiert.", "suggestion": "", "hits": []}, {"number": "3", "title": "Zahlung", "text": "Zahlung\nRechnungen sind innerhalb von 90 Tagen nach Rechnungseingang zu bezahlen. Eine Zahlung vor Ablauf dieser Frist ist ausgeschlossen.", "rating": "red", "rule_rating": "red", "llm_rating": "red", "reason": "Langes Zahlungsziel: 90 Tage | KI: 90-Tage-Zahlungsziel ist sehr lang und kann zu finanziellen Schwierigkeiten führen.", "suggestion": "innerhalb von 30 Tagen nach Rechnungseingang zu bezahlen", "hits": [{"label": "Langes Zahlungsziel", "detail": "90 Tage"}]}, {"number": "4", "title": "Nutzungsrechte", "text": "Nutzungsrechte\nMit Übergabe der Arbeitsergebnisse gehen sämtliche Nutzungsrechte unwiderruflich auf den Auftraggeber über, unabhängig von der vollständigen Bezahlung der Vergütung.", "rating": "red", "rule_rating": "red", "llm_rating": "red", "reason": "Rechteuebertragung vor vollstaendiger Zahlung: Rechte gehen unabhaengig von der Zahlung ueber | KI: Rechteübergang unabhängig von der Zahlung stellt einen hohen Risikofaktor dar.", "suggestion": "Nutzungsrechte erst nach vollstaendiger Bezahlung uebertragen.", "hits": [{"label": "Rechteuebertragung vor vollstaendiger Zahlung", "detail": "Rechte gehen unabhaengig von der Zahlung ueber"}]}, {"number": "5", "title": "Wettbewerbsverbot", "text": "Wettbewerbsverbot\nDer Auftragnehmer verpflichtet sich, während der Vertragslaufzeit und für 18 Monate danach nicht für Wettbewerber des Auftraggebers tätig zu werden. Eine gesonderte Entschädigung hierfür wird nicht gezahlt.", "rating": "red", "rule_rating": "red", "llm_rating": "red", "reason": "Wettbewerbsverbot: 18 Monate, ohne Entschaedigung | KI: Erhebliche Einschränkung der Berufsausübung ohne Entschädigung.", "suggestion": "Wettbewerbsverbot streichen oder auf konkrete Wettbewerber und 6 Monate begrenzen, mit Entschaedigung.", "hits": [{"label": "Wettbewerbsverbot", "detail": "18 Monate, ohne Entschaedigung"}]}, {"number": "6", "title": "Laufzeit und Kündigung", "text": "Laufzeit und Kündigung\nDer Vertrag läuft zunächst ein Jahr. Er verlängert sich automatisch um jeweils ein weiteres Jahr, wenn er nicht mit einer Frist von sechs Monaten zum Ablauf gekündigt wird.", "rating": "yellow", "rule_rating": "yellow", "llm_rating": "yellow", "reason": "Automatische Verlaengerung: automatisch, Frist von sechs Monaten | KI: Automatische Verlängerung ohne ausreichende Kündigungsfrist schränkt die Flexibilität ein.", "suggestion": "Kündigungsmöglichkeiten mit einer mindestens zwölfmonatigen Frist einbauen.", "hits": [{"label": "Automatische Verlaengerung", "detail": "automatisch, Frist von sechs Monaten"}]}, {"number": "7", "title": "Änderungen", "text": "Änderungen\nDer Auftraggeber kann die Vergütungs- und Leistungsbedingungen jederzeit einseitig ändern. Die Änderung gilt als genehmigt, wenn der Auftragnehmer nicht binnen zwei Wochen widerspricht.", "rating": "red", "rule_rating": "yellow", "llm_rating": "red", "reason": "Einseitige Vertragsaenderung: einseitiges Aenderungsrecht | KI: Einseitiges Aenderungsrecht ohne Gegenleistung stellt einen erheblichen Risiko.", "suggestion": "Beide Seiten müssen das Einseitige Aenderungsrecht verabschieden oder eine Gegenleistung vereinbaren.", "hits": [{"label": "Einseitige Vertragsaenderung", "detail": "einseitiges Aenderungsrecht"}]}, {"number": "8", "title": "Geheimhaltung", "text": "Geheimhaltung\nDer Auftragnehmer behandelt alle Informationen des Auftraggebers vertraulich, solange der Vertrag besteht und drei Jahre darüber hinaus.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Kein Nachteil, da Vertraulichkeitspflicht nach Vertragslaufzeit plus drei Jahre vertragsgemäß.", "suggestion": "", "hits": []}, {"number": "9", "title": "Gerichtsstand", "text": "Gerichtsstand\nEs gilt deutsches Recht. Gerichtsstand ist der Sitz des Auftraggebers.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Kein Nachteil, da deutsches Recht angewendet und Gerichtsstand klar definiert.", "suggestion": "", "hits": []}], "reply": "Betreff: Rückfragen und Änderungswünsche zum Vertragsentwurf\n\nGuten Tag,\n\nvielen Dank für den Vertragsentwurf. Vor der Unterschrift bitte ich um Anpassung der folgenden Punkte:\n\n1. Zahlung (Klausel 3): innerhalb von 30 Tagen nach Rechnungseingang zu bezahlen\n2. Nutzungsrechte (Klausel 4): Nutzungsrechte erst nach vollstaendiger Bezahlung uebertragen.\n3. Wettbewerbsverbot (Klausel 5): Wettbewerbsverbot streichen oder auf konkrete Wettbewerber und 6 Monate begrenzen, mit Entschaedigung.\n\nIch freue mich auf Ihre Rückmeldung.\n\nMit freundlichen Grüßen\n[Name]\n", "raw": "RAHMENVERTRAG ÜBER FREIE MITARBEIT\n\nzwischen der Pixelwerk Beispiel AG (nachfolgend \"Auftraggeber\") und dem Designer Jonas Beispiel (nachfolgend \"Auftragnehmer\").\nAlle Namen und Inhalte dieses Dokuments sind frei erfunden (synthetische Demo-Daten).\n\n1. Leistungen\nDer Auftragnehmer erbringt Designleistungen für Webseiten und Kampagnen nach Einzelbeauftragung durch den Auftraggeber.\n\n2. Vergütung\nDer Auftragnehmer erhält einen Tagessatz von 600 Euro netto. Die Abrechnung erfolgt monatlich.\n\n3. Zahlung\nRechnungen sind innerhalb von 90 Tagen nach Rechnungseingang zu bezahlen. Eine Zahlung vor Ablauf dieser Frist ist ausgeschlossen.\n\n4. Nutzungsrechte\nMit Übergabe der Arbeitsergebnisse gehen sämtliche Nutzungsrechte unwiderruflich auf den Auftraggeber über, unabhängig von der vollständigen Bezahlung der Vergütung.\n\n5. Wettbewerbsverbot\nDer Auftragnehmer verpflichtet sich, während der Vertragslaufzeit und für 18 Monate danach nicht für Wettbewerber des Auftraggebers tätig zu werden. Eine gesonderte Entschädigung hierfür wird nicht gezahlt.\n\n6. Laufzeit und Kündigung\nDer Vertrag läuft zunächst ein Jahr. Er verlängert sich automatisch um jeweils ein weiteres Jahr, wenn er nicht mit einer Frist von sechs Monaten zum Ablauf gekündigt wird.\n\n7. Änderungen\nDer Auftraggeber kann die Vergütungs- und Leistungsbedingungen jederzeit einseitig ändern. Die Änderung gilt als genehmigt, wenn der Auftragnehmer nicht binnen zwei Wochen widerspricht.\n\n8. Geheimhaltung\nDer Auftragnehmer behandelt alle Informationen des Auftraggebers vertraulich, solange der Vertrag besteht und drei Jahre darüber hinaus.\n\n9. Gerichtsstand\nEs gilt deutsches Recht. Gerichtsstand ist der Sitz des Auftraggebers.\n"}, {"id": "03_services_clean", "title": "Services agreement", "blurb": "A balanced contract, for comparison.", "language": "en", "overall": "yellow", "model": "qwen2.5:7b-instruct", "top_risks": ["6"], "clauses": [{"number": "0", "title": "Praeambel / Parteien", "text": "SERVICES AGREEMENT\n\nbetween Harbor Example Ltd. (the \"Client\") and Alex Example (the \"Contractor\").\nAll names and content in this document are entirely fictional (synthetic demo data).", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Preamble, names and content are fictional, no specific risk.", "suggestion": "", "hits": []}, {"number": "1", "title": "Services", "text": "Services\nThe Contractor provides software development services as described in the statements of work agreed in writing.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Describes the scope of services, typical and formal.", "suggestion": "", "hits": []}, {"number": "2", "title": "Fees and Payment", "text": "Fees and Payment\nThe Client pays the fees stated in each statement of work. Invoices are payable within 30 days of receipt.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Standard payment term with defined invoice payment period.", "suggestion": "", "hits": []}, {"number": "3", "title": "Intellectual Property", "text": "Intellectual Property\nUpon receipt of full payment, the Contractor assigns to the Client all rights in the deliverables created specifically for the Client. Pre-existing tools of the Contractor remain with the Contractor.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Clear assignment of rights upon payment, with retention of pre-existing tools by the contractor.", "suggestion": "", "hits": []}, {"number": "4", "title": "Confidentiality", "text": "Confidentiality\nEach party keeps the other party's confidential information secret during the term and for three years after termination.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "No specific risk or limitation is stated, making it a standard confidentiality clause.", "suggestion": "", "hits": []}, {"number": "5", "title": "Liability", "text": "Liability\nEach party's total liability under this agreement is limited to the fees paid in the twelve months before the claim arose. This limit does not apply to wilful misconduct.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "The liability is capped and does not apply to wilful misconduct, making it reasonable.", "suggestion": "", "hits": []}, {"number": "6", "title": "Term and Renewal", "text": "Term and Renewal\nThis agreement runs for twelve months and renews automatically for further twelve-month periods unless either party gives 30 days' written notice before the end of the current period.", "rating": "yellow", "rule_rating": "yellow", "llm_rating": "green", "reason": "Automatic renewal: automatic, 30 days' written notice | KI: The clause is standard and provides a clear renewal process with a notice period.", "suggestion": "Renew only on written confirmation, or with a short notice period.", "hits": [{"label": "Automatic renewal", "detail": "automatic, 30 days' written notice"}]}, {"number": "7", "title": "Governing Law", "text": "Governing Law\nThis agreement is governed by German law. The courts at the Contractor's place of business have jurisdiction.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "Standard clause, no specific disadvantage for the recipient.", "suggestion": "", "hits": []}, {"number": "8", "title": "Amendments", "text": "Amendments\nAmendments require the written consent of both parties.", "rating": "green", "rule_rating": "green", "llm_rating": "green", "reason": "No specific disadvantage for the recipient, as both parties need to agree.", "suggestion": "", "hits": []}], "reply": "Subject: Questions and requested changes to the draft agreement\n\nHello,\n\nThank you for the draft agreement. Before signing I would like to ask for the following changes:\n\n1. Term and Renewal (clause 6): Renew only on written confirmation, or with a short notice period.\n\nI look forward to your reply.\n\nKind regards\n[Name]\n", "raw": "SERVICES AGREEMENT\n\nbetween Harbor Example Ltd. (the \"Client\") and Alex Example (the \"Contractor\").\nAll names and content in this document are entirely fictional (synthetic demo data).\n\n1. Services\nThe Contractor provides software development services as described in the statements of work agreed in writing.\n\n2. Fees and Payment\nThe Client pays the fees stated in each statement of work. Invoices are payable within 30 days of receipt.\n\n3. Intellectual Property\nUpon receipt of full payment, the Contractor assigns to the Client all rights in the deliverables created specifically for the Client. Pre-existing tools of the Contractor remain with the Contractor.\n\n4. Confidentiality\nEach party keeps the other party's confidential information secret during the term and for three years after termination.\n\n5. Liability\nEach party's total liability under this agreement is limited to the fees paid in the twelve months before the claim arose. This limit does not apply to wilful misconduct.\n\n6. Term and Renewal\nThis agreement runs for twelve months and renews automatically for further twelve-month periods unless either party gives 30 days' written notice before the end of the current period.\n\n7. Governing Law\nThis agreement is governed by German law. The courts at the Contractor's place of business have jurisdiction.\n\n8. Amendments\nAmendments require the written consent of both parties.\n"}]</script>
+<script>/* ClauseGuard: Regel-Ebene als JavaScript (Port von src/clauseguard/rules.py, clauses.py, extract._normalize).
+   Gleiche Muster, gleiche Schwellen. tools/compare_js_py.py vergleicht Ergebnis fuer Ergebnis mit Python.
+   Unterschied JS/Python: \b und \w kennen in JS keine Umlaute, daher Lookarounds mit \p{L}. */
+(function (root) {
+  "use strict";
+  const L = String.raw`(?<![\p{L}\p{N}_])`;
+  const R = String.raw`(?![\p{L}\p{N}_])`;
+  const W = String.raw`[\p{L}\p{N}_]`;
+  const rx = (src, flags) => new RegExp(src, flags || "iu");
+  const has = (text, src) => rx(src).test(text);
+  const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  const NUMBER_WORDS = {
+    ein: 1, eine: 1, einem: 1, einen: 1, one: 1, zwei: 2, two: 2, drei: 3, three: 3, vier: 4, four: 4,
+    "fünf": 5, fuenf: 5, five: 5, sechs: 6, six: 6, "zwölf": 12, zwoelf: 12, twelve: 12, achtzehn: 18, eighteen: 18,
+    vierundzwanzig: 24, "twenty-four": 24, "dreißig": 30, dreissig: 30, thirty: 30, sechzig: 60, sixty: 60,
+    neunzig: 90, ninety: 90,
+  };
+  const UNIT_WORDS = String.raw`(monat|month|jahr|year|woche|week|tag|day)`;
+
+  function normalize(text) {
+    return text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\u00a0/g, " ")
+      .replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  }
+
+  function detectLanguage(text) {
+    const low = text.toLowerCase();
+    const de = (low.match(rx(L + String.raw`(der|die|das|und|nicht|werden|wird|sind|vertrag|gemäß|gemaess|auftrag)` + R, "giu")) || []).length;
+    const en = (low.match(rx(L + String.raw`(the|and|shall|agreement|party|parties|which|with|within)` + R, "giu")) || []).length;
+    return de >= en ? "de" : "en";
+  }
+
+  function sentences(text) {
+    return text.split(/(?<=[.;!?])\s+|\n/).map((s) => s.trim()).filter(Boolean);
+  }
+
+  function durationMonths(text) {
+    const words = Object.keys(NUMBER_WORDS).map(escapeRe).sort((a, b) => b.length - a.length).join("|");
+    const m = rx(String.raw`(\d{1,3}|` + words + String.raw`)\s*[- ]?` + UNIT_WORDS).exec(text);
+    if (!m) return null;
+    const tok = m[1].toLowerCase();
+    const n = /^\d+$/.test(tok) ? parseInt(tok, 10) : NUMBER_WORDS[tok];
+    const unit = m[2].toLowerCase();
+    if (unit.startsWith("jahr") || unit.startsWith("year")) return n * 12;
+    if (unit.startsWith("monat") || unit.startsWith("month")) return n;
+    return null;
+  }
+
+  const num = (token) => parseFloat(token.replace(/\./g, "").replace(",", "."));
+
+  function checkClause(clause, cfg, lang) {
+    const t = clause.text, rules = cfg.rules, th = cfg.thresholds, hits = [];
+    const hit = (ruleId, severity, detail, value) =>
+      hits.push({ rule_id: ruleId, severity, label: rules[ruleId].label[lang], detail, value: value === undefined ? null : value });
+    const lower = t.toLowerCase();
+
+    // 1) Zahlungsziel
+    const days = [];
+    for (const s of sentences(t)) {
+      if (has(s, String.raw`zahl|payable|payment|invoice|rechnung|net\s*\d`) && !has(s, String.raw`kündig|kuendig|terminat|notice|widerspr`)) {
+        for (const m of s.matchAll(rx(String.raw`(\d{1,3})\s*(?:kalender|werk|bank)?[- ]?(?:tag|day)`, "giu"))) days.push(parseInt(m[1], 10));
+        for (const m of s.matchAll(rx(L + String.raw`net\s*(\d{1,3})` + R, "giu"))) days.push(parseInt(m[1], 10));
+      }
+    }
+    if (days.length) {
+      const d = Math.max(...days);
+      const detail = lang === "de" ? `${d} Tage` : `${d} days`;
+      if (d > th.payment_days_red) hit("payment_term", "red", detail, d);
+      else if (d >= th.payment_days_yellow) hit("payment_term", "yellow", detail, d);
+    }
+
+    // 2) Unbegrenzte Haftung
+    if (has(t, "haft|liab") && has(t, String.raw`unbeschränkt|unbeschraenkt|unbegrenzt|nicht (?:der höhe nach |der hoehe nach )?(?:begrenzt|beschränkt|beschraenkt)|ohne (?:jede )?(?:begrenzung|beschränkung|beschraenkung)|unlimited liab|without (?:any )?limit|uncapped|no (?:cap|limit)`)) {
+      hit("liability_unlimited", "red", lang === "de" ? "unbeschraenkt" : "unlimited");
+    }
+
+    // 3) Rechte vor Zahlung
+    if (has(t, "nutzungsrecht|rechte|rights|assign|übertrag|uebertrag") && has(t,
+      String.raw`unabhängig von der (?:vollständigen )?(?:zahlung|bezahlung|vergütung)|unabhaengig von der (?:vollstaendigen )?(?:zahlung|bezahlung|verguetung)` +
+      String.raw`|vor (?:vollständiger |vollstaendiger )?(?:zahlung|bezahlung)|irrespective of (?:full )?payment|regardless of (?:full )?payment` +
+      String.raw`|prior to (?:full )?payment|before (?:full )?payment` +
+      String.raw`|(?:zahlung|bezahlung|vergütung|verguetung)[^.]{0,60}(?:keine voraussetzung|nicht (?:Voraussetzung|erforderlich))` +
+      String.raw`|bereits mit (?:der )?(?:erstellung|entstehung|übergabe|uebergabe|lieferung)` +
+      String.raw`|(?:not|no) (?:be )?(?:conditional|dependent|contingent) (?:up)?on (?:full )?payment|upon creation`)) {
+      hit("ip_before_payment", "red", lang === "de" ? "Rechte gehen unabhaengig von der Zahlung ueber" : "rights pass regardless of payment");
+    }
+
+    // 4) Wettbewerbsverbot
+    if (has(t, "wettbewerbsverbot|konkurrenzverbot|konkurrenzklausel|non-?compete|restrictive covenant|wettbewerber|competitors?|konkurrenten")) {
+      const months = durationMonths(t);
+      const compensated = cfg.compensation_words.some((w) => lower.includes(w.toLowerCase())) && !has(t,
+        String.raw`keine\s+(?:${W}+\s+)?(?:gesonderte\s+)?${W}*entsch|(?:wird|werden)\s+nicht\s+(?:geschuldet|gezahlt|vergütet|verguetet)|no\s+(?:additional\s+)?compensation|receives?\s+no|nicht\s+(?:gezahlt|vergütet)|not\s+(?:paid|compensated)`);
+      let detail = lang === "de" ? (months ? `${months} Monate` : "Dauer unklar") : (months ? `${months} months` : "duration unclear");
+      detail += lang === "de" ? (compensated ? ", mit Entschaedigung" : ", ohne Entschaedigung") : (compensated ? ", compensated" : ", uncompensated");
+      const sev = months !== null && months >= th.noncompete_months_red && !compensated ? "red" : "yellow";
+      hit("non_compete", sev, detail, months);
+    }
+
+    // 5) Vertragsstrafe ohne Deckel
+    if (has(t, "vertragsstrafe|contractual penalty|liquidated damages")) {
+      if (!cfg.cap_words.some((w) => lower.includes(w.toLowerCase()))) {
+        const amt = rx(String.raw`(\d{1,3}(?:\.\d{3})*(?:,\d+)?)\s*(?:€|euro|eur)`).exec(t);
+        const detail = amt && lang === "de" ? amt[0] + " je Verstoss" : amt ? amt[0] : "kein Deckel";
+        hit("penalty_uncapped", "yellow", detail, amt ? num(amt[1]) : null);
+      }
+    }
+
+    // 6) Geheimhaltung ohne Ende
+    if (has(t, "geheimhaltung|vertraulich|confidential") &&
+      has(t, "unbefristet|zeitlich unbegrenzt|auf unbestimmte zeit|unbegrenzte dauer|perpetu|indefinite|in perpetuity|für immer|fuer immer")) {
+      hit("confidentiality_no_end", "yellow", lang === "de" ? "ohne Enddatum" : "no end date");
+    }
+
+    // 7) Automatische Verlaengerung
+    if (has(t, String.raw`verlängert sich (?:jeweils )?automatisch|verlaengert sich (?:jeweils )?automatisch|stillschweigend verlängert|stillschweigend verlaengert|automatically (?:renew|extend)|(?:renews?|extends?) automatically|tacit renewal|(?:extended|renewed) for (?:successive|further|additional|another)|verlängert sich (?:jeweils )?um|verlaengert sich (?:jeweils )?um`)) {
+      const m = rx(String.raw`frist von\s+(${W}+\s+${W}+)`).exec(t) ||
+        rx(String.raw`(\d+|${W}+)[- ](?:day|week|month)s?'?\s+(?:written\s+)?notice`).exec(t);
+      const notice = m ? m[0].trim() : null;
+      const detail = lang === "de" ? (notice ? `automatisch, ${notice}` : "automatisch") : (notice ? `automatic, ${notice}` : "automatic");
+      hit("auto_renewal", "yellow", detail);
+    }
+
+    // 8) Auslandsbezug
+    if (has(t, String.raw`gerichtsstand|zuständig|zustaendig|jurisdiction|venue|anwendbares recht|governing law|` + L + String.raw`gilt das recht|governed by`)) {
+      for (const place of cfg.foreign_places) {
+        if (has(t, L + escapeRe(place) + R)) { hit("foreign_jurisdiction", "yellow", place); break; }
+      }
+    }
+
+    // 9) Einseitige Aenderung
+    if (has(t, String.raw`einseitig|nach (?:eigenem|billigem|freiem) ermessen|jederzeit (?:ändern|aendern|anpassen)|unilateral|(?:sole|absolute|own) discretion|at any time`) &&
+      has(t, "änder|aender|anpass|amend|modif|chang")) {
+      hit("unilateral_change", "yellow", lang === "de" ? "einseitiges Aenderungsrecht" : "unilateral right to change");
+    }
+    return hits;
+  }
+
+  const HEADING = rx(String.raw`^\s*((?:§\s*\d+[a-z]?|(?:Artikel|Article|Section|Abschnitt)\s+\d+|\d+(?:\.\d+)*[.)]?))\s+(\S.{0,80})$`);
+
+  function looksLikeHeading(line) {
+    const s = line.trim();
+    if (!s || s.length > 90) return false;
+    return !(s.endsWith(",") || s.endsWith(";")) && !(s.endsWith(".") && s.split(/\s+/).length > 8);
+  }
+
+  function splitClauses(text) {
+    const blocks = [], preamble = [];
+    let current = null;
+    for (const line of text.split("\n")) {
+      const m = looksLikeHeading(line) ? HEADING.exec(line) : null;
+      if (m) {
+        if (current) blocks.push(current);
+        current = { number: m[1].trim().replace(/[.)]+$/, ""), title: m[2].trim(), body: [] };
+      } else if (current) current.body.push(line);
+      else preamble.push(line);
+    }
+    if (current) blocks.push(current);
+    if (!blocks.length) {
+      return text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+        .map((p, i) => ({ id: i + 1, number: String(i + 1), title: p.split("\n", 1)[0].slice(0, 60), text: p }));
+    }
+    const out = [];
+    const pre = preamble.join("\n").trim();
+    if (pre) out.push({ id: 0, number: "0", title: "Praeambel / Parteien", text: pre });
+    for (const b of blocks) {
+      const body = b.body.join("\n").trim();
+      out.push({ id: 0, number: b.number, title: b.title, text: body ? (b.title + "\n" + body).trim() : b.title });
+    }
+    out.forEach((c, i) => { c.id = i + 1; });
+    return out;
+  }
+
+  const ORDER = { green: 0, yellow: 1, red: 2 };
+  const ruleRating = (hits) => (hits.some((h) => h.severity === "red") ? "red" : hits.length ? "yellow" : "green");
+
+  function analyze(rawText, cfg) {
+    const text = normalize(rawText);
+    if (!text) throw new Error("empty");
+    const lang = detectLanguage(text);
+    const results = splitClauses(text).map((clause) => {
+      const hits = checkClause(clause, cfg, lang);
+      const rating = ruleRating(hits);
+      return {
+        clause, hits, rating,
+        reason: hits.map((h) => `${h.label}: ${h.detail}`).join("; "),
+        suggestion: hits.map((h) => cfg.rules[h.rule_id].suggestion[lang]).join(" "),
+      };
+    });
+    const overall = results.reduce((a, r) => (ORDER[r.rating] > ORDER[a] ? r.rating : a), "green");
+    const top = results.filter((r) => r.rating !== "green")
+      .sort((a, b) => ORDER[b.rating] - ORDER[a.rating] || b.hits.length - a.hits.length || a.clause.id - b.clause.id).slice(0, 3);
+    return { language: lang, overall, results, top_risks: top };
+  }
+
+  const api = { analyze, normalize, detectLanguage, splitClauses, checkClause };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.ClauseGuardRules = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function(){
+"use strict";
+const $=(s,r)=> (r||document).querySelector(s);
+const CFG=JSON.parse($("#cfg").textContent), DEMOS=JSON.parse($("#demos").textContent);
+const RED_MOTION=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const WORD={red:"red",yellow:"yellow",green:"green"};
+const chip=(r)=>`<span class="chip ${r}">${WORD[r]}</span>`;
+
+/* ---------- Hero: Vertrag zweimal aufbauen ---------- */
+const tpl=$("#contract-tpl");
+const PATHS=["M6 24C2 11 30 3 56 4C86 5 99 13 96 25C93 37 60 39 35 37C13 35 1 30 7 19C11 12 24 8 34 7","M5 20C6 9 34 2 58 3C88 4 98 14 95 27C92 38 55 40 30 36C10 33 0 26 6 16C9 10 20 6 30 6","M8 26C1 14 26 4 52 4C82 4 99 12 97 23C95 36 64 40 38 38C14 36 2 31 6 20C9 13 18 9 29 8"];
+function build(el,isX){
+  el.appendChild(tpl.content.cloneNode(true));
+  if(isX){el.querySelectorAll(".mk").forEach((m,i)=>{
+    const s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    s.setAttribute("viewBox","0 0 100 42");s.setAttribute("preserveAspectRatio","none");s.setAttribute("aria-hidden","true");
+    const p=document.createElementNS("http://www.w3.org/2000/svg","path");
+    p.setAttribute("d",PATHS[i%3]);p.setAttribute("pathLength","1");s.appendChild(p);m.appendChild(s);m.style.setProperty("--i",i);
+  });}
+}
+build($("#layer-p"),false);build($("#layer-x"),true);
+
+/* ---------- Schieber ---------- */
+const ba=$("#ba"),handle=$("#handle");let pos=100,userTouched=false,anim=0;
+function setPos(p,fromUser){
+  pos=Math.max(3,Math.min(97,p));ba.style.setProperty("--pos",pos+"%");handle.setAttribute("aria-valuenow",Math.round(pos));handle.setAttribute("aria-valuetext",Math.round(100-pos)+" percent light view, "+Math.round(pos)+" percent paper");
+  if(pos<90)ba.classList.add("revealed");if(fromUser){userTouched=true;cancelAnimationFrame(anim);}
+}
+function fromEvent(e){const r=ba.getBoundingClientRect();return (e.clientX-r.left)/r.width*100;}
+ba.addEventListener("pointerdown",e=>{ba.setPointerCapture(e.pointerId);setPos(fromEvent(e),true);ba._drag=true;});
+ba.addEventListener("pointermove",e=>{if(ba._drag)setPos(fromEvent(e),true);});
+["pointerup","pointercancel"].forEach(t=>ba.addEventListener(t,()=>{ba._drag=false;}));
+handle.addEventListener("keydown",e=>{
+  const k={ArrowLeft:-4,ArrowRight:4,ArrowDown:-4,ArrowUp:4,PageDown:-15,PageUp:15}[e.key];
+  if(e.key==="Home"){setPos(3,true);e.preventDefault();}else if(e.key==="End"){setPos(97,true);e.preventDefault();}
+  else if(k){setPos(pos+k,true);e.preventDefault();}
+});
+function intro(){
+  if(RED_MOTION){setPos(46);return;}
+  const t0=performance.now()+700,from=100,to=45,dur=1900;
+  (function tick(now){ if(userTouched)return; const t=Math.max(0,Math.min(1,(now-t0)/dur)); const e=1-Math.pow(1-t,4);
+    setPos(from+(to-from)*e); if(t<1)anim=requestAnimationFrame(tick);})(performance.now());
+}
+new IntersectionObserver((en,o)=>{if(en[0].isIntersecting){o.disconnect();intro();}},{threshold:.35}).observe($("#scene"));
+
+/* ---------- Parallax ---------- */
+const scene=$("#scene");let tx=0,ty=0,cx=0,cy=0,vis=false,raf=0,pointerSeen=false;
+function loop(){cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;scene.style.setProperty("--px",cx.toFixed(3));scene.style.setProperty("--py",cy.toFixed(3));
+  raf=(vis&&(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001))?requestAnimationFrame(loop):0;}
+const kick=()=>{if(!raf&&vis)raf=requestAnimationFrame(loop);};
+if(!RED_MOTION){
+  addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;pointerSeen=true;const r=scene.getBoundingClientRect();
+    tx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(innerWidth*.5)));ty=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/(innerHeight*.5)));kick();},{passive:true});
+  addEventListener("scroll",()=>{if(pointerSeen)return;const r=scene.getBoundingClientRect();ty=Math.max(-1,Math.min(1,-(r.top+r.height/2-innerHeight/2)/innerHeight*1.4));tx=ty*.5;kick();},{passive:true});
+  new IntersectionObserver(en=>{vis=en[0].isIntersecting;if(vis)kick();},{rootMargin:"80px"}).observe(scene);
+}
+
+/* ---------- Beispiel-Ausgaben (echte Daten) ---------- */
+const demoAgency=DEMOS[1];
+$("#out-read").textContent=demoAgency.clauses.slice(0,10).map(c=>`${c.number.padEnd(3)} ${c.title}`).join("\n");
+$("#out-examine").innerHTML=demoAgency.clauses.filter(c=>c.hits.length).map(c=>`<b>${esc(c.number.padEnd(3))}</b> ${esc(c.rating.padEnd(7))}${esc(c.hits.map(h=>h.label+": "+h.detail).join("; "))}`).join("\n");
+$("#out-reply").textContent=demoAgency.reply.trim();
+
+/* ---------- Ergebnis-Ansicht (Schnelltest und Demos) ---------- */
+function findingHTML(c,showText,lv){lv=lv||4;
+  const sug=c.suggestion&&c.rating!=="green"?`<p class="sug"><span>Suggestion:</span> ${esc(c.suggestion)}</p>`:"";
+  return `<div class="finding"><h${lv}><span class="lead">${esc(c.number)}</span>${esc(c.title)} ${chip(c.rating)}</h${lv}>`+
+    (c.reason?`<p>${esc(c.reason)}</p>`:"")+sug+(showText?`<details class="cl-d"><summary>Original clause</summary><div class="orig">${esc(c.text)}</div></details>`:"")+`</div>`;
+}
+function renderQuick(a){
+  const flagged=a.results.filter(r=>r.rating!=="green").map(r=>({number:r.clause.number,title:r.clause.title,text:r.clause.text,rating:r.rating,reason:r.reason,suggestion:r.suggestion}));
+  const sentence={red:"Read closely before you sign.",yellow:"Worth negotiating.",green:"No rule fired."}[a.overall];
+  let h=`<div class="verdict">${chip(a.overall)}<span>${sentence}</span></div>`;
+  h+=flagged.length?flagged.map(c=>findingHTML(c,true,3)).join(""):`<p class="empty">None of the nine rules found anything. That does not mean the contract is safe.</p>`;
+  h+=`<p class="counts">${a.results.length} clauses checked, ${flagged.length} flagged. Rules only, no AI. Not legal advice.</p>`;
+  return h;
+}
+$("#check").addEventListener("click",()=>{
+  const v=$("#inp").value, out=$("#result");
+  if(!v.trim()){out.innerHTML=`<p class="empty">Paste some contract text first.</p>`;return;}
+  if(v.length>200000){out.innerHTML=`<p class="empty">The text is too long for the quick test (limit 200,000 characters).</p>`;return;}
+  try{out.innerHTML=renderQuick(ClauseGuardRules.analyze(v,CFG));}catch(e){out.innerHTML=`<p class="empty">Could not read that text.</p>`;}
+});
+$("#clear").addEventListener("click",()=>{$("#inp").value="";$("#result").innerHTML=`<p class="empty">The result appears here. Nothing is uploaded.</p>`;});
+document.querySelectorAll("[data-sample]").forEach(b=>b.addEventListener("click",()=>{$("#inp").value=DEMOS[+b.dataset.sample].raw;$("#check").click();}));
+
+/* ---------- Demo-Reiter ---------- */
+const tabs=$("#tabs"),panel=$("#demo");
+DEMOS.forEach((d,i)=>{const b=document.createElement("button");b.className="tab";b.type="button";b.role="tab";b.id="tab"+i;b.setAttribute("aria-selected",i===0);b.setAttribute("aria-controls","demo");b.tabIndex=i===0?0:-1;b.textContent=d.title;
+  b.addEventListener("click",()=>show(i));
+  b.addEventListener("keydown",e=>{const n=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(n){const j=(i+n+DEMOS.length)%DEMOS.length;show(j);$("#tab"+j).focus();}});
+  tabs.appendChild(b);});
+function show(i){
+  const d=DEMOS[i];
+  tabs.querySelectorAll(".tab").forEach((b,j)=>{b.setAttribute("aria-selected",j===i);b.tabIndex=j===i?0:-1;});
+  panel.setAttribute("aria-labelledby","tab"+i);
+  const top=d.top_risks.map(n=>d.clauses.find(c=>c.number===n)).filter(Boolean);
+  const rest=d.clauses.filter(c=>c.rating!=="green"&&!d.top_risks.includes(c.number));
+  const green=d.clauses.filter(c=>c.rating==="green");
+  panel.innerHTML=`<div class="demo-head"><h3>${esc(d.title)}</h3>${chip(d.overall)}</div>
+  <p class="demo-meta">${esc(d.blurb)} ${d.clauses.length} clauses, rules plus local AI (${esc(d.model)}). Contract language: ${d.language==="de"?"German":"English"}.</p>
+  <div class="demo-cols"><div>
+    <h4>${top.length?"Top risks":"Top risks: none"}</h4>
+    ${top.length?`<ul class="top3">${top.map(c=>findingHTML(c,false)).join("")}</ul>`.replace(/<ul class="top3">/,'<div class="top3">').replace(/<\/ul>$/,"</div>"):`<p class="muted-l">No clause was rated yellow or red by the rules. The AI layer raised one yellow flag, shown below.</p>`}
+    ${rest.length?`<h4 style="margin-top:1.4em">Also flagged</h4>${rest.map(c=>findingHTML(c,false)).join("")}`:""}
+    <h4 style="margin-top:1.4em">${green.length} clauses without findings</h4>
+    ${green.map(c=>`<details class="cl-d"><summary><span class="lead">${esc(c.number)}</span>${esc(c.title)} ${chip("green")}</summary><div class="body"><div class="orig">${esc(c.text)}</div></div></details>`).join("")}
+  </div><div><h4>Email draft</h4><div class="reply" id="reply"></div><button class="btn ghost copy" type="button" id="copy">Copy draft</button></div></div>`;
+  $("#reply").textContent=d.reply.trim();
+  $("#copy").addEventListener("click",async e=>{try{await navigator.clipboard.writeText(d.reply.trim());e.target.textContent="Copied";}catch(_){e.target.textContent="Select the text and copy it";}setTimeout(()=>{e.target.textContent="Copy draft";},2200);});
+}
+show(0);
+
+/* ---------- sanftes Einblenden ---------- */
+if(!RED_MOTION&&"IntersectionObserver" in window){
+  const io=new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target);}}),{threshold:.12});
+  document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+}
+})();
+</script>
+</body>
+</html>

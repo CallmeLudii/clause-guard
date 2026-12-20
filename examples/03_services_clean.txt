@@ -1,0 +1,28 @@
+SERVICES AGREEMENT
+
+between Harbor Example Ltd. (the "Client") and Alex Example (the "Contractor").
+All names and content in this document are entirely fictional (synthetic demo data).
+
+1. Services
+The Contractor provides software development services as described in the statements of work agreed in writing.
+
+2. Fees and Payment
+The Client pays the fees stated in each statement of work. Invoices are payable within 30 days of receipt.
+
+3. Intellectual Property
+Upon receipt of full payment, the Contractor assigns to the Client all rights in the deliverables created specifically for the Client. Pre-existing tools of the Contractor remain with the Contractor.
+
+4. Confidentiality
+Each party keeps the other party's confidential information secret during the term and for three years after termination.
+
+5. Liability
+Each party's total liability under this agreement is limited to the fees paid in the twelve months before the claim arose. This limit does not apply to wilful misconduct.
+
+6. Term and Renewal
+This agreement runs for twelve months and renews automatically for further twelve-month periods unless either party gives 30 days' written notice before the end of the current period.
+
+7. Governing Law
+This agreement is governed by German law. The courts at the Contractor's place of business have jurisdiction.
+
+8. Amendments
+Amendments require the written consent of both parties.
